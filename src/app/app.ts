@@ -1,8 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AvailablePlaces } from './places/available-places/available-places';
+import { UserPlaces } from './places/user-places/user-places';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, AvailablePlaces, UserPlaces],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
