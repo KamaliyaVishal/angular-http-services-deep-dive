@@ -3,6 +3,7 @@ import { PlacesContainer } from '../places-container/places-container';
 import { PlaceModel } from '../place.model';
 import { Places } from '../places';
 import { HttpClient } from '@angular/common/http';
+import { map } from 'rxjs';
 
 @Component({
   imports: [PlacesContainer, Places],
@@ -19,11 +20,16 @@ export class AvailablePlaces implements OnInit {
   nodeServerURL = 'http://localhost:3000';
 
   ngOnInit() {
-    const subscription = this.httpClient.get<{ places: PlaceModel[] }>(this.nodeServerURL + '/places').subscribe({
-      next: (response) => {
-        console.log(response.places);
-      }
-    });
+    const subscription = this.httpClient
+      .get<{ places: PlaceModel[] }>(this.nodeServerURL + '/places')
+      .pipe(
+        map((resData) => resData.places)
+      )
+      .subscribe({
+        next: (places) => {
+          this.places.set(places);
+        }
+      });
 
     this.destroyRef.onDestroy(() => {
       subscription.unsubscribe();
