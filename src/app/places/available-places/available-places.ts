@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { PlacesContainer } from '../places-container/places-container';
 import { PlaceModel } from '../place.model';
 import { Places } from '../places';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   imports: [PlacesContainer, Places],
@@ -9,6 +10,24 @@ import { Places } from '../places';
   styleUrl: './available-places.css',
   templateUrl: './available-places.html',
 })
-export class AvailablePlaces {
+export class AvailablePlaces implements OnInit {
+
   places = signal<PlaceModel[] | undefined>(undefined);
+  private httpClient = inject(HttpClient);
+  private destroyRef = inject(DestroyRef);
+
+  nodeServerURL = 'http://localhost:3000';
+
+  ngOnInit() {
+    const subscription = this.httpClient.get<{ places: PlaceModel[] }>(this.nodeServerURL + '/places').subscribe({
+      next: (response) => {
+        console.log(response.places);
+      }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      subscription.unsubscribe();
+    });
+  }
+
 }
