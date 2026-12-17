@@ -32,8 +32,10 @@ export class PlacesService {
     );
   }
 
-  addPlaceToUserPlaces(placeId: string) {
-    return this.httpClient.put(this.nodeServerURL + '/user-places', { placeId: placeId });
+  addPlaceToUserPlaces(place: PlaceModel) {
+    this.userPlaces.update((prevPlaces) => [...prevPlaces, place]);
+
+    return this.httpClient.put(this.nodeServerURL + '/user-places', { placeId: place.id });
   }
 
   removeUserPlace(place: PlaceModel) {}

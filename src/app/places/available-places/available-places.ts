@@ -18,8 +18,6 @@ export class AvailablePlaces implements OnInit {
   private destroyRef = inject(DestroyRef);
   private placeService = inject(PlacesService);
 
-  nodeServerURL = 'http://localhost:3000';
-
   ngOnInit() {
     this.isFetching.set(true);
     const subscription = this.placeService.loadAvailablePlaces().subscribe({
@@ -41,7 +39,7 @@ export class AvailablePlaces implements OnInit {
   }
 
   onSelectPlace(selectedPlace: PlaceModel) {
-    const subscription = this.placeService.addPlaceToUserPlaces(selectedPlace.id).subscribe({
+    const subscription = this.placeService.addPlaceToUserPlaces(selectedPlace).subscribe({
       next: (resData) => console.log(resData),
     });
 
