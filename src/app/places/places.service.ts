@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { PlaceModel } from './place.model';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, take, tap, throwError } from 'rxjs';
+import { ErrorService } from '../shared/error.service';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +12,7 @@ export class PlacesService {
   private userPlaces = signal<PlaceModel[]>([]);
   nodeServerURL = 'http://localhost:3000';
   private httpClient = inject(HttpClient);
+  private errorService = inject(ErrorService);
 
   loadedUserPlaces = this.userPlaces.asReadonly();
 
@@ -41,6 +43,7 @@ export class PlacesService {
     return this.httpClient.put(this.nodeServerURL + '/user-places', { placeId: place.id }).pipe(
       catchError((error) => {
         this.userPlaces.set(beforePlacesUpdated);
+        this.errorService.showError('Failed to store selected places.');
         return throwError(() => new Error('Failed to store selected place.'));
       }),
     );
