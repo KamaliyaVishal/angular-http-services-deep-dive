@@ -2,8 +2,7 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { PlacesContainer } from '../places-container/places-container';
 import { PlaceModel } from '../place.model';
 import { Places } from '../places';
-import { HttpClient } from '@angular/common/http';
-import { catchError, map, throwError } from 'rxjs';
+import { PlacesService } from '../places.service';
 
 @Component({
   imports: [PlacesContainer, Places],
@@ -16,38 +15,25 @@ export class AvailablePlaces implements OnInit {
   isFetching = signal(false);
   errorOccured = signal('');
 
-  private httpClient = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
+  private placeService = inject(PlacesService);
 
   nodeServerURL = 'http://localhost:3000';
 
   ngOnInit() {
     this.isFetching.set(true);
-    const subscription = this.httpClient
-      .get<{ places: PlaceModel[] }>(this.nodeServerURL + '/places')
-      .pipe(
-        map((resData) => resData.places),
-        catchError((error) => {
-          return throwError(() => {
-            console.log(error);
-            return new Error(
-              'Somthing went wrong while fetching avilable places. Please try again later.',
-            );
-          });
-        }),
-      )
-      .subscribe({
-        next: (places) => {
-          this.places.set(places);
-        },
-        error: (error: Error) => {
-          this.errorOccured.set(error.message);
-          this.isFetching.set(false);
-        },
-        complete: () => {
-          this.isFetching.set(false);
-        },
-      });
+    const subscription = this.placeService.loadAvailablePlaces().subscribe({
+      next: (places) => {
+        this.places.set(places);
+      },
+      error: (error: Error) => {
+        this.errorOccured.set(error.message);
+        this.isFetching.set(false);
+      },
+      complete: () => {
+        this.isFetching.set(false);
+      },
+    });
 
     this.destroyRef.onDestroy(() => {
       subscription.unsubscribe();
@@ -55,12 +41,12 @@ export class AvailablePlaces implements OnInit {
   }
 
   onSelectPlace(selectedPlace: PlaceModel) {
-    this.httpClient
-      .put(this.nodeServerURL + '/user-places', { placeId: selectedPlace.id })
-      .subscribe({
-        next: (resData) => console.log(resData),
-      });
-    {
-    }
+    const subscription = this.placeService.addPlaceToUserPlaces(selectedPlace.id).subscribe({
+      next: (resData) => console.log(resData),
+    });
+
+    this.destroyRef.onDestroy(() => {
+      subscription.unsubscribe();
+    });
   }
 }

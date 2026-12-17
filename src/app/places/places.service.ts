@@ -1,20 +1,48 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 
 import { PlaceModel } from './place.model';
+import { HttpClient } from '@angular/common/http';
+import { catchError, map, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PlacesService {
   private userPlaces = signal<PlaceModel[]>([]);
+  nodeServerURL = 'http://localhost:3000';
+  private httpClient = inject(HttpClient);
 
   loadedUserPlaces = this.userPlaces.asReadonly();
 
-  loadAvailablePlaces() { }
+  loadAvailablePlaces() {
+    return this.fetchPlaces(
+      '/places',
+      'Somthing went wrong while fetching avilable places. Please try again later.',
+    );
+  }
 
-  loadUserPlaces() { }
+  loadUserPlaces() {
+    return this.fetchPlaces(
+      '/user-places',
+      'Somthing went wrong while fetching your favorite places. Please try again later.',
+    );
+  }
 
-  addPlaceToUserPlaces(place: PlaceModel) { }
+  addPlaceToUserPlaces(placeId: string) {
+    return this.httpClient.put(this.nodeServerURL + '/user-places', { placeId: placeId });
+  }
 
-  removeUserPlace(place: PlaceModel) { }
+  removeUserPlace(place: PlaceModel) {}
+
+  private fetchPlaces(endPoint: string, errorMesage: string) {
+    return this.httpClient.get<{ places: PlaceModel[] }>(this.nodeServerURL + endPoint).pipe(
+      map((resData) => resData.places),
+      catchError((error) => {
+        return throwError(() => {
+          console.log(error);
+          return new Error(errorMesage);
+        });
+      }),
+    );
+  }
 }
