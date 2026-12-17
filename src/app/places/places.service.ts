@@ -33,9 +33,17 @@ export class PlacesService {
   }
 
   addPlaceToUserPlaces(place: PlaceModel) {
-    this.userPlaces.update((prevPlaces) => [...prevPlaces, place]);
+    const beforePlacesUpdated = this.userPlaces();
+    if (!beforePlacesUpdated.some((p) => p.id == place.id)) {
+      this.userPlaces.set([...beforePlacesUpdated, place]);
+    }
 
-    return this.httpClient.put(this.nodeServerURL + '/user-places', { placeId: place.id });
+    return this.httpClient.put(this.nodeServerURL + '/user-places', { placeId: place.id }).pipe(
+      catchError((error) => {
+        this.userPlaces.set(beforePlacesUpdated);
+        return throwError(() => new Error('Failed to store selected place.'));
+      }),
+    );
   }
 
   removeUserPlace(place: PlaceModel) {}
