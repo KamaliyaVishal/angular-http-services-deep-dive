@@ -1,3 +1,15 @@
 <app-places-container title="Your Favorite Places">
-    <p>Todo...</p>
+  @if (isFetching() && !errorOccured()) {
+    <p class="fallback-text">Fetching your favroite places...</p>
+  }
+
+  @if (errorOccured()) {
+    <p class="fallback-text">{{ errorOccured() }}</p>
+  }
+
+  @if (places()) {
+    <app-places [places]="places()!" />
+  } @else if (places()?.length === 0) {
+    <p class="fallback-text">Unfortunately, no favroite places could be found.</p>
+  }
 </app-places-container>
