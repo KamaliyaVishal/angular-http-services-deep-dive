@@ -53,4 +53,14 @@ export class AvailablePlaces implements OnInit {
       subscription.unsubscribe();
     });
   }
+
+  onSelectPlace(selectedPlace: PlaceModel) {
+    this.httpClient
+      .put(this.nodeServerURL + '/user-places', { placeId: selectedPlace.id })
+      .subscribe({
+        next: (resData) => console.log(resData),
+      });
+    {
+    }
+  }
 }
