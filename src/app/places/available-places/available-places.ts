@@ -3,7 +3,7 @@ import { PlacesContainer } from '../places-container/places-container';
 import { PlaceModel } from '../place.model';
 import { Places } from '../places';
 import { HttpClient } from '@angular/common/http';
-import { map } from 'rxjs';
+import { catchError, map, throwError } from 'rxjs';
 
 @Component({
   imports: [PlacesContainer, Places],
@@ -12,9 +12,10 @@ import { map } from 'rxjs';
   templateUrl: './available-places.html',
 })
 export class AvailablePlaces implements OnInit {
-
   places = signal<PlaceModel[] | undefined>(undefined);
   isFetching = signal(false);
+  errorOccured = signal('');
+
   private httpClient = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
 
@@ -25,20 +26,31 @@ export class AvailablePlaces implements OnInit {
     const subscription = this.httpClient
       .get<{ places: PlaceModel[] }>(this.nodeServerURL + '/places')
       .pipe(
-        map((resData) => resData.places)
+        map((resData) => resData.places),
+        catchError((error) => {
+          return throwError(() => {
+            console.log(error);
+            return new Error(
+              'Somthing went wrong while fetching avilable places. Please try again later.',
+            );
+          });
+        }),
       )
       .subscribe({
         next: (places) => {
           this.places.set(places);
         },
+        error: (error: Error) => {
+          this.errorOccured.set(error.message);
+          this.isFetching.set(false);
+        },
         complete: () => {
           this.isFetching.set(false);
-        }
+        },
       });
 
     this.destroyRef.onDestroy(() => {
       subscription.unsubscribe();
     });
   }
-
 }

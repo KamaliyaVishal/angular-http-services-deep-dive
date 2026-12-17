@@ -1,6 +1,10 @@
 <app-places-container title="Available Places">
-  @if (isFetching()) {
+  @if (isFetching() && !errorOccured()) {
     <p class="fallback-text">Fetching avilable places...</p>
+  }
+
+  @if (errorOccured()) {
+    <p class="fallback-text">{{ errorOccured() }}</p>
   }
 
   @if (places()) {
