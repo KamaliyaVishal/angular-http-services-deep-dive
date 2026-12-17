@@ -14,12 +14,14 @@ import { map } from 'rxjs';
 export class AvailablePlaces implements OnInit {
 
   places = signal<PlaceModel[] | undefined>(undefined);
+  isFetching = signal(false);
   private httpClient = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
 
   nodeServerURL = 'http://localhost:3000';
 
   ngOnInit() {
+    this.isFetching.set(true);
     const subscription = this.httpClient
       .get<{ places: PlaceModel[] }>(this.nodeServerURL + '/places')
       .pipe(
@@ -28,6 +30,9 @@ export class AvailablePlaces implements OnInit {
       .subscribe({
         next: (places) => {
           this.places.set(places);
+        },
+        complete: () => {
+          this.isFetching.set(false);
         }
       });
 
