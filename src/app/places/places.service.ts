@@ -49,7 +49,20 @@ export class PlacesService {
     );
   }
 
-  removeUserPlace(place: PlaceModel) {}
+  removeUserPlace(place: PlaceModel) {
+    const beforePlacesRemoved = this.userPlaces();
+    if (beforePlacesRemoved.some((p) => p.id == place.id)) {
+      this.userPlaces.set(beforePlacesRemoved.filter((p) => p.id !== place.id));
+    }
+
+    return this.httpClient.delete(this.nodeServerURL + '/user-places/' + place.id).pipe(
+      catchError((error) => {
+        this.userPlaces.set(beforePlacesRemoved);
+        this.errorService.showError('Failed to remove selected places.');
+        return throwError(() => new Error('Failed to remove selected places.'));
+      }),
+    );
+  }
 
   private fetchPlaces(endPoint: string, errorMesage: string) {
     return this.httpClient.get<{ places: PlaceModel[] }>(this.nodeServerURL + endPoint).pipe(

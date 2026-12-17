@@ -35,4 +35,14 @@ export class UserPlaces {
       subscription.unsubscribe();
     });
   }
+
+  onSelectPlace(selectedPlace: PlaceModel) {
+    const subscription = this.placeService.removeUserPlace(selectedPlace).subscribe({
+      next: (resData) => console.log(resData),
+    });
+
+    this.destroyRef.onDestroy(() => {
+      subscription.unsubscribe();
+    });
+  }
 }
