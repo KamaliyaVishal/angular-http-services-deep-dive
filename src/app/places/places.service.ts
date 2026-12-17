@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 
 import { PlaceModel } from './place.model';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, throwError } from 'rxjs';
+import { catchError, map, take, tap, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +25,10 @@ export class PlacesService {
     return this.fetchPlaces(
       '/user-places',
       'Somthing went wrong while fetching your favorite places. Please try again later.',
+    ).pipe(
+      tap({
+        next: (userPlaces) => this.userPlaces.set(userPlaces),
+      }),
     );
   }
 

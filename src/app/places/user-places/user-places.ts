@@ -11,19 +11,17 @@ import { PlacesService } from '../places.service';
   templateUrl: './user-places.html',
 })
 export class UserPlaces {
-  places = signal<PlaceModel[] | undefined>(undefined);
   isFetching = signal(false);
   errorOccured = signal('');
 
   private destroyRef = inject(DestroyRef);
   private placeService = inject(PlacesService);
 
+  places = this.placeService.loadedUserPlaces;
+
   ngOnInit() {
     this.isFetching.set(true);
     const subscription = this.placeService.loadUserPlaces().subscribe({
-      next: (places) => {
-        this.places.set(places);
-      },
       error: (error: Error) => {
         this.errorOccured.set(error.message);
         this.isFetching.set(false);
